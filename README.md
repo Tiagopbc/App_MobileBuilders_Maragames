@@ -1,8 +1,44 @@
 # Beast Maragames
 
-App mobile de estudo de criação de jogos com confiança declarada, feito por Tiago Cavalcanti para a Beast Maragames, na disciplina de Programação Mobile da UNDB. Feito com Expo (React Native) e Firebase.
+[![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)](https://docs.expo.dev/versions/v58.0.0/)
+[![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
+[![Jest](https://img.shields.io/badge/testes-Jest-C21325?logo=jest&logoColor=white)](#scripts)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-O aluno percorre lições organizadas em módulos e, a cada questão, diz o quanto tem certeza da resposta. O app cruza acerto e confiança para mostrar o que a pessoa sabe de fato e o que só acha que sabe.
+App mobile de estudo de criação de jogos com **confiança declarada**: a cada questão, a pessoa escolhe a resposta e diz o quanto tem certeza dela. O app cruza acerto e confiança para separar o que ela sabe de fato do que só acha que sabe, e usa isso para sugerir o que estudar e medir quanto cada lição ensina.
+
+Feito por Tiago Cavalcanti com Expo (React Native), TypeScript e Firebase. Começou como projeto da disciplina de Programação Mobile da UNDB, para a Beast Maragames, com contribuições de Francisco André Santos e Jadson Câmara, e hoje segue como projeto pessoal.
+
+<p align="center">
+  <img src="docs/telas/02-boas-vindas.png" width="200" alt="Boas-vindas com a carta da pessoa jogadora">
+  <img src="docs/telas/03-home.png" width="200" alt="Home com o cartão Para hoje, a sequência de dias e as revisões agendadas">
+  <img src="docs/telas/05-questao.png" width="200" alt="Questão com a alternativa e o nível de confiança escolhidos">
+  <img src="docs/telas/07-progresso.png" width="200" alt="Progresso com a matriz de acerto por confiança">
+</p>
+
+<details>
+<summary>Mais telas</summary>
+<p align="center">
+  <img src="docs/telas/01-login.png" width="200" alt="Login">
+  <img src="docs/telas/04-cartao.png" width="200" alt="Cartão de conceito da lição">
+  <img src="docs/telas/06-feedback.png" width="200" alt="Resposta na prática: Firme, com o XP e a explicação">
+  <img src="docs/telas/08-conquistas.png" width="200" alt="Conquistas">
+  <img src="docs/telas/09-home-claro.png" width="200" alt="Home no tema claro">
+</p>
+</details>
+
+<sub>Telas da versão web, com uma conta de demonstração no emulador do Firebase (dados fictícios).</sub>
+
+## Destaques técnicos
+
+- **Pontuação por certeza:** o XP segue a regra de Gardner-Medwin (acerto vale 1, 2 ou 3 pontos conforme a confiança), com o erro adaptado para 0, −1 e −4. Errar com certeza custa caro, e o app separa cada resposta em Firme, Frágil, Ponto cego e Lacuna.
+- **Nada calculado é gravado:** cada resposta é um evento imutável no Firestore. Domínio, XP, sequência, etapa da lição e medalhas são funções puras em `src/lib`, calculadas a partir das respostas, o que deixa a regra fácil de testar e de mudar sem migrar dado.
+- **Camada de dados isolada:** nenhuma tela importa Firebase. O acesso passa pela interface `ProgressRepository`, com uma implementação Firebase e outra em memória para os testes.
+- **Segurança no servidor:** as regras do Firestore validam o perfil, a imutabilidade das respostas e a forma do diagnóstico, que um contador alterna entre A e B numa transação, e têm a própria suíte de testes no emulador.
+- **Medição de aprendizagem:** cada lição tem diagnóstico, prática, verificação e revisão 7 dias depois, com formas A e B alternadas entre as pessoas. O relatório estima ganho, retenção e calibração com intervalos por reamostragem, e uma turma simulada confere se as contas detectam o que devem (e não inventam efeito onde não há).
+- **Testes:** mais de 1.400 testes com Jest e Testing Library, cobrindo a lógica, as telas (nativo e web) e as regras do banco.
 
 A arquitetura, o ciclo da lição e o que fica no banco estão em [docs/arquitetura.md](docs/arquitetura.md).
 
@@ -143,6 +179,10 @@ firestore.rules regras de segurança do banco
 docs/           documentação
 ```
 
-## Entregas
+## Histórico
 
-O app é entregue em partes ao longo da disciplina. O que entra em cada uma está no fim de [docs/arquitetura.md](docs/arquitetura.md#entregas).
+O app foi entregue em partes ao longo da disciplina, de outubro a novembro de 2026. O que entrou em cada entrega está no fim de [docs/arquitetura.md](docs/arquitetura.md#entregas).
+
+## Licença
+
+[MIT](LICENSE)
