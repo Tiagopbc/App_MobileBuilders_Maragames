@@ -19,6 +19,7 @@ export interface Attempt {
     // Ausentes nas tentativas anteriores a 12/10/2026.
     plataforma?: string;
     versaoDoApp?: string;
+    regraDoXp?: string; // ausente nas tentativas anteriores a 10/12/2026 (`REGRA_DO_XP`, em src/lib/xp.ts)
 }
 
 // Evento imutável: uma resposta confirmada = um documento em `answers`, nunca atualizado.
@@ -177,6 +178,7 @@ export interface Autoavaliacao {
 export interface OrigemDaTentativa {
     plataforma: string; // 'web', 'android' ou 'ios'
     versaoDoApp: string;
+    regraDoXp: string; // a regra de XP sob a qual a pessoa respondeu, para a análise não misturar regras
 }
 
 // O que o aceite do termo grava no perfil.

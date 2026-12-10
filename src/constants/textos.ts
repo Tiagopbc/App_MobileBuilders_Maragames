@@ -29,6 +29,13 @@ import type { PreferenciaDeTema } from '../lib/tema';
 import type { Quadrante } from '../lib/quadrante';
 import { ORDEM_DE_REVISAO } from '../lib/resultado';
 import { dataEmSaoLuis } from '../lib/calendario';
+import {
+    BONUS_POR_SEMANA_CALIBRADA,
+    RESPOSTAS_POR_SEMANA,
+    SEMANAS_PARA_A_MEDALHA,
+    type SemanaDeCalibracao,
+} from '../lib/calibracao';
+import type { DominioDuravel } from '../lib/duravel';
 
 // Ordem em que os níveis aparecem na tela, do menor para o maior.
 export const NIVEIS_DE_CONFIANCA: readonly Confianca[] = [1, 2, 3];
@@ -723,7 +730,8 @@ export function xpNaCarta(xp: number): string {
 }
 
 // --- Conquistas: as medalhas, que a carta da pessoa jogadora abre. ---
-// Nenhuma frase fala em certeza, acerto ou comparação: a medalha mostra o que a pessoa fez.
+// Nenhuma frase compara a pessoa com ninguém: a medalha mostra o que ela fez. A única que fala em
+// certeza é "Certeza sincera", porque é isso que ela premia (src/lib/calibracao.ts).
 
 export const TEXTOS_DAS_CONQUISTAS = {
     titulo: 'Conquistas',
@@ -738,14 +746,18 @@ export const MEDALHAS_DO_APP: Record<IdDaMedalha, { nome: string; descricao: str
     revisao_em_dia: { nome: 'Revisão em dia', descricao: 'Fazer a revisão no dia em que ela abre.' },
     ciclo_completo: { nome: 'Ciclo completo', descricao: 'Terminar uma lição com a revisão feita.' },
     cinco_licoes: { nome: '5 lições', descricao: 'Terminar 5 lições.' },
+    certeza_sincera: {
+        nome: 'Certeza sincera',
+        descricao: `Ter ${SEMANAS_PARA_A_MEDALHA} semanas em que a sua certeza combinou com o seu acerto.`,
+    },
 };
 
-/** "2 de 6": quantas medalhas já foram ganhas, no alto da tela. */
+/** "2 de 7": quantas medalhas já foram ganhas, no alto da tela. */
 export function contagemDeMedalhas(ganhas: number, total: number): string {
     return `${ganhas} de ${total}`;
 }
 
-/** "Ganhou em 12/11" (fuso de São Luís), ou "Bloqueada · 1 de 5" quando a medalha conta lições. */
+/** "Ganhou em 12/11" (fuso de São Luís), ou "Bloqueada · 1 de 5" quando a medalha conta lições ou semanas. */
 export function estadoDaMedalha(conquista: Pick<Conquista, 'ganhaEm' | 'progresso'>): string {
     if (conquista.ganhaEm !== null) return `Ganhou em ${diaEMes(dataEmSaoLuis(conquista.ganhaEm))}`;
     return conquista.progresso ? `Bloqueada · ${conquista.progresso.feito} de ${conquista.progresso.total}` : 'Bloqueada';
@@ -807,6 +819,45 @@ export const LEITURA_DA_CALIBRACAO: Record<LeituraDaCalibracao, string> = {
     calibrada: 'Sua certeza combina com o seu acerto. É isso que o jogo premia.',
 };
 
+// --- Progresso: o que ficou 7 dias depois (src/lib/duravel.ts) e as semanas de certeza sincera
+// (src/lib/calibracao.ts). ---
+
+export const TEXTOS_DO_DURAVEL = {
+    titulo: 'O que ficou',
+    apoio: `Conta como aprendido o que você acertou com ${ROTULO_CONFIANCA[3]} na revisão, 7 dias depois.`,
+} as const;
+
+/** "Na verificação 3 de 3 com certeza → 7 dias depois 2 de 3": o firme na hora e o que ficou. */
+export function firmesAntesEDepois(d: Pick<DominioDuravel, 'firmesNaVerificacao' | 'firmesNaRevisao' | 'total'>): string {
+    return `Na verificação ${formatarTaxa(d.firmesNaVerificacao, d.total)} com certeza → 7 dias depois ${formatarTaxa(d.firmesNaRevisao, d.total)}`;
+}
+
+/** "2 de 3 lições aprendidas", "1 de 1 lição aprendida". */
+export function licoesAprendidas(aprendidas: number, revisadas: number): string {
+    return `${aprendidas} de ${revisadas} ${revisadas === 1 ? 'lição aprendida' : 'lições aprendidas'}`;
+}
+
+export const TEXTOS_DA_CALIBRACAO_SEMANAL = {
+    titulo: 'Certeza sincera',
+    apoio: `Cada semana em que a sua certeza combina com o seu acerto vale +${BONUS_POR_SEMANA_CALIBRADA} XP. ${SEMANAS_PARA_A_MEDALHA} semanas assim dão uma medalha.`,
+} as const;
+
+/** "2 semanas calibradas · +20 XP", "Nenhuma semana calibrada ainda". */
+export function semanasCalibradas(quantas: number): string {
+    if (quantas === 0) return 'Nenhuma semana calibrada ainda';
+    return `${quantas} ${quantas === 1 ? 'semana calibrada' : 'semanas calibradas'} · ${formatarPontos(quantas * BONUS_POR_SEMANA_CALIBRADA)} XP`;
+}
+
+/**
+ * Como vai a semana que ainda não fechou: quantas respostas faltam para ela poder contar, ou quando
+ * o resultado sai. Não diz se a semana vai ser calibrada: isso só se sabe quando ela fecha.
+ */
+export function andamentoDaSemana(semana: Pick<SemanaDeCalibracao, 'respostas'> | null): string {
+    const feitas = semana?.respostas ?? 0;
+    if (feitas < RESPOSTAS_POR_SEMANA) return `Esta semana: ${feitas} de ${RESPOSTAS_POR_SEMANA} respostas para contar.`;
+    return 'Esta semana já pode contar. O resultado sai na segunda.';
+}
+
 // As legendas da matriz 2×2: a das Regras do jogo e a do Progresso são a mesma.
 export const LEGENDAS_DA_MATRIZ = {
     comCerteza: 'Com certeza',
@@ -833,6 +884,7 @@ export const TEXTOS_DAS_REGRAS = {
         acertar: 'Acertar',
         errar: 'Errar',
         apoio: 'O palpite nunca tira ponto. Errar com certeza custa mais, por isso a certeza compensa quando você realmente sabe.',
+        bonus: `Bônus: cada semana em que a sua certeza combina com o seu acerto vale +${BONUS_POR_SEMANA_CALIBRADA} XP. A semana conta quando fecha, na segunda, e precisa de pelo menos ${RESPOSTAS_POR_SEMANA} respostas.`,
     },
     resultado: {
         titulo: 'O resultado',

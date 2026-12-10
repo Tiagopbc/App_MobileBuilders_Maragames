@@ -196,6 +196,7 @@ describe('eventos: uma linha por resposta', () => {
             respondida_em: '2026-10-30 19:10:00',
             plataforma: null,
             versao_do_app: null,
+            regra_do_xp: null,
         });
     });
 
@@ -259,6 +260,18 @@ describe('participantes: uma linha por pessoa', () => {
         expect(linhaDa('P02')).toMatchObject({ licoes_comecadas: 1, licoes_verificadas: 1, licoes_revisadas: 1, licoes_concluidas: 1 });
     });
 
+    it('domínio durável e calibração por semana, para o estudo', () => {
+        expect(linhaDa('P01')).toMatchObject({
+            firmes_na_revisao: 1,
+            licoes_aprendidas: 0,
+            // Ana tem menos de 10 respostas por semana: nenhuma semana avaliada.
+            semanas_avaliadas: 0,
+            semanas_calibradas: 0,
+            bonus_de_calibracao: 0,
+            vies_medio_semanal: null,
+        });
+    });
+
     it('ponto cego no pós e dias de uso', () => {
         expect(linhaDa('P01')).toMatchObject({
             pontos_cegos_no_pos: 0,
@@ -317,6 +330,9 @@ describe('licoes: uma linha por pessoa e por lição começada', () => {
             frageis_na_verificacao: 1,
             frageis_mantidos: 0,
             pontos_cegos_na_verificacao: 0,
+            firmes_na_verificacao_revisada: 1,
+            firmes_na_revisao: 1,
+            aprendida: 0,
         });
     });
 
@@ -442,6 +458,18 @@ describe('resumo', () => {
         // Ana: 1 firme mantido de 1. Bia: 1 firme mantido de 1 (mda_a1). Frágeis: 0 de 1.
         expect(resumo).toContain('Acertos Firmes no pós que continuaram certos no reteste: 2 de 2');
         expect(resumo).toContain('Acertos Frágeis no pós que continuaram certos no reteste: 0 de 1');
+    });
+
+    it('traz o domínio durável: acerto com certeza na verificação e na revisão, das mesmas questões', () => {
+        const { resumo, agregados } = exportado();
+
+        // Ana e Bia: 1 firme de 2 na verificação revisada e 1 de 2 na revisão; nenhuma lição com 2 de 2.
+        expect(agregados.duravel).toEqual({
+            naVerificacao: { acertos: 2, total: 4 },
+            naRevisao: { acertos: 2, total: 4 },
+            licoesAprendidas: 0,
+        });
+        expect(resumo).toContain('Na revisão: 50% (2 de 4)');
     });
 
     it('lembra o limite do estudo', () => {
@@ -617,13 +645,13 @@ describe('os dados novos do perfil na exportação', () => {
 });
 
 describe('de onde cada resposta veio', () => {
-    it('a plataforma e a versão do app saem da tentativa da resposta', () => {
+    it('a plataforma, a versão do app e a regra de XP saem da tentativa da resposta', () => {
         const exportado = exportarDados(
-            { ...DADOS, tentativas: [{ id: 't', plataforma: 'android', versaoDoApp: '1.0.0' }] },
+            { ...DADOS, tentativas: [{ id: 't', plataforma: 'android', versaoDoApp: '1.0.0', regraDoXp: 'regra-x' }] },
             { desde: DESDE, agora: AGORA }
         );
 
-        expect(exportado.eventos[0]).toMatchObject({ plataforma: 'android', versao_do_app: '1.0.0' });
+        expect(exportado.eventos[0]).toMatchObject({ plataforma: 'android', versao_do_app: '1.0.0', regra_do_xp: 'regra-x' });
     });
 
     it('tentativa de antes de 12/10/2026, sem esses campos, sai vazia', () => {

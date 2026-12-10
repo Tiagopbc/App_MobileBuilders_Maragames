@@ -8,6 +8,8 @@
 import type { Answer, Autoavaliacao, Confianca, ExtrasDoPerfil, FormaPre, Question, Topico } from '../types/domain';
 import { questoesDaPratica, questoesDoBlocoMedido } from './bloco';
 import { FUSO_MS, diaDeCalendario } from './calendario';
+import { RESPOSTAS_POR_SEMANA, bonusDeCalibracao, semanasDeCalibracao } from './calibracao';
+import { licaoAprendida } from './duravel';
 import { DIAS_ATE_A_REVISAO, licoesDoAluno } from './licao';
 import { decimal, fracao, plural } from './formato';
 import { idDoModulo } from './perfil';
@@ -40,6 +42,7 @@ export interface TentativaDoExport {
     id: string;
     plataforma?: string;
     versaoDoApp?: string;
+    regraDoXp?: string;
 }
 
 export interface DadosDaExportacao {
@@ -98,6 +101,9 @@ export interface Agregados {
     quadrantesNoPos: Record<Quadrante, number>;
     firmes: Taxa; // acertos Firmes da verificação que continuaram certos na revisão
     frageis: Taxa;
+    // O domínio durável (src/lib/duravel.ts), das lições revisadas: das questões da revisão, as
+    // acertadas com certeza na verificação (na hora) e na revisão (7 dias depois).
+    duravel: { naVerificacao: Taxa; naRevisao: Taxa; licoesAprendidas: number };
 }
 
 /**
@@ -173,6 +179,9 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
         frageis: zero(),
         porConfianca: semAcertoPorConfianca(),
         quadrantesNoPos: semQuadrantes(),
+        firmesNaVerificacao: zero(),
+        firmesNaRevisao: zero(),
+        aprendidas: 0,
         verificadas: 0,
         revisadas: 0,
         antesDaHora: 0,
@@ -205,6 +214,8 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
                 // De onde a resposta veio; vazio nas tentativas anteriores a 12/10/2026.
                 plataforma: tentativaPorId.get(r.attemptId)?.plataforma ?? null,
                 versao_do_app: tentativaPorId.get(r.attemptId)?.versaoDoApp ?? null,
+                // A regra de XP sob a qual a pessoa respondeu; vazio nas tentativas anteriores a 10/12/2026.
+                regra_do_xp: tentativaPorId.get(r.attemptId)?.regraDoXp ?? null,
             });
         }
 
@@ -236,6 +247,9 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
             acertosNoPosComPar: 0,
             acertosNoRetesteComPar: 0,
             pontosCegosNoPos: 0,
+            firmesNaVerificacao: 0,
+            firmesNaRevisao: 0,
+            aprendidas: 0,
             comecadas: 0,
             verificadas: 0,
             revisadas: 0,
@@ -275,6 +289,11 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
                 dias_ate_a_revisao: null,
                 revisao_antes_da_hora: null,
                 pontos_cegos_na_verificacao: null,
+                // O domínio durável: das questões da revisão, as acertadas com certeza na
+                // verificação e na revisão, e se a lição conta como aprendida (src/lib/duravel.ts).
+                firmes_na_verificacao_revisada: null,
+                firmes_na_revisao: null,
+                aprendida: null,
             };
             linhasDeLicao.push(linha);
             if (licao.ciclo !== 'completo') continue;
@@ -317,7 +336,12 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
             const inicioDaRevisao = daFase('reteste').find((r) => idsDoPos.has(r.questionId))!.respondidaEm;
             const dias = diaDeCalendario(inicioDaRevisao) - diaDeCalendario(fimDaVerificacao);
             const retido = retencao(respostas, blocoDoPos);
+            const firmesNaRevisao = reteste.quadrantes.firme;
+            const aprendida = licaoAprendida(firmesNaRevisao, reteste.total);
             Object.assign(linha, {
+                firmes_na_verificacao_revisada: pos.quadrantes.firme,
+                firmes_na_revisao: firmesNaRevisao,
+                aprendida: aprendida ? 1 : 0,
                 revisao_acertos: reteste.acertos,
                 revisao_total: reteste.total,
                 retencao: retido.razao,
@@ -338,7 +362,17 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
             daPessoa.acertosNoPosComPar += retido.acertosNoPos;
             daPessoa.acertosNoRetesteComPar += retido.acertosNoReteste;
             if (dias < DIAS_ATE_A_REVISAO) total.antesDaHora += 1;
+            daPessoa.firmesNaVerificacao += pos.quadrantes.firme;
+            daPessoa.firmesNaRevisao += firmesNaRevisao;
+            if (aprendida) daPessoa.aprendidas += 1;
+            somar(total.firmesNaVerificacao, { acertos: pos.quadrantes.firme, total: reteste.total });
+            somar(total.firmesNaRevisao, { acertos: firmesNaRevisao, total: reteste.total });
+            if (aprendida) total.aprendidas += 1;
         }
+
+        // A calibração por semana, a mesma do bônus de XP e da medalha "Certeza sincera".
+        const semanas = semanasDeCalibracao({ respostas, licoes, agora });
+        const avaliadas = semanas.filter((sem) => sem.fechada && sem.respostas >= RESPOSTAS_POR_SEMANA);
 
         const dias = respostas.map((r) => diaDeCalendario(r.respondidaEm));
         const revisou = daPessoa.revisadas > 0;
@@ -387,6 +421,15 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
             confianca_alta_no_pos: revisou ? daPessoa.altasNoPos : null,
             confianca_baixa_no_pos: revisou ? daPessoa.baixasNoPos : null,
             pontos_cegos_no_pos: daPessoa.pontosCegosNoPos,
+            // O domínio durável, das lições revisadas (src/lib/duravel.ts).
+            firmes_na_revisao: revisou ? daPessoa.firmesNaRevisao : null,
+            licoes_aprendidas: revisou ? daPessoa.aprendidas : null,
+            // As semanas fechadas com respostas bastantes para julgar a calibração, as que ficaram
+            // dentro da tolerância e o XP de bônus que elas deram (src/lib/calibracao.ts).
+            semanas_avaliadas: avaliadas.length,
+            semanas_calibradas: avaliadas.filter((sem) => sem.calibrada).length,
+            bonus_de_calibracao: bonusDeCalibracao(semanas),
+            vies_medio_semanal: avaliadas.length === 0 ? null : avaliadas.reduce((soma, sem) => soma + sem.vies!, 0) / avaliadas.length,
             dias_ativos: new Set(dias).size,
             maior_sequencia: maiorSequencia(dias),
         });
@@ -427,6 +470,7 @@ export function exportarDados(dados: DadosDaExportacao, opcoes: OpcoesDaExportac
         quadrantesNoPos: total.quadrantesNoPos,
         firmes: total.firmes,
         frageis: total.frageis,
+        duravel: { naVerificacao: total.firmesNaVerificacao, naRevisao: total.firmesNaRevisao, licoesAprendidas: total.aprendidas },
     };
 
     return {
@@ -538,6 +582,14 @@ function resumoEmTexto(a: Agregados): string {
         '',
         `Acertos Firmes no pós que continuaram certos no reteste: ${fracao(a.firmes)}`,
         `Acertos Frágeis no pós que continuaram certos no reteste: ${fracao(a.frageis)}`,
+        '',
+        '## Domínio durável: acerto com certeza, na hora e 7 dias depois',
+        '',
+        'Das questões das lições revisadas, as acertadas com Tenho certeza.',
+        '',
+        `Na verificação: ${porcento(a.duravel.naVerificacao)} (${fracao(a.duravel.naVerificacao)})`,
+        `Na revisão: ${porcento(a.duravel.naRevisao)} (${fracao(a.duravel.naRevisao)})`,
+        `Lições aprendidas (ao menos 2 de cada 3 questões firmes na revisão): ${a.duravel.licoesAprendidas} de ${a.revisadas}`,
         '',
         `Com ${plural(a.participantes, 'participante', 'participantes')} e sem grupo de controle, estes números descrevem e não provam causa.`,
         '',

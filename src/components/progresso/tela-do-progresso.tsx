@@ -11,7 +11,13 @@ import { AcertoPorConfianca } from '@/components/progresso/acerto-por-confianca'
 import { Borda, Raio, Spacing } from '@/constants/theme';
 import {
     TEXTOS,
+    TEXTOS_DA_CALIBRACAO_SEMANAL,
+    TEXTOS_DO_DURAVEL,
+    andamentoDaSemana,
     antesEDepois,
+    firmesAntesEDepois,
+    licoesAprendidas,
+    semanasCalibradas,
     comecarLicao,
     contarDias,
     dominioEmContagem,
@@ -126,6 +132,31 @@ export function TelaDoProgresso({ estado, aoAbrir, aoComecar, aoTentarDeNovo, ao
                         </Superficie>
                     )}
 
+                    {/* O que ficou 7 dias depois é a medida de aprendizagem do app: vem antes do resto. */}
+                    {pronto.duravel.licoes.length > 0 && (
+                        <Superficie testID="o-que-ficou" style={styles.cartao}>
+                            <View style={styles.par}>
+                                <ThemedText type="smallBold" style={styles.cresce}>
+                                    {TEXTOS_DO_DURAVEL.titulo}
+                                </ThemedText>
+                                <ThemedText type="smallBold" themeColor="primaria">
+                                    {licoesAprendidas(pronto.duravel.aprendidas, pronto.duravel.licoes.length)}
+                                </ThemedText>
+                            </View>
+                            <BarraDeProgresso
+                                rotulo={TEXTOS_DO_DURAVEL.titulo}
+                                feitas={pronto.duravel.firmesNaRevisao}
+                                total={pronto.duravel.total}
+                            />
+                            <ThemedText type="small" themeColor="textSecondary">
+                                {firmesAntesEDepois(pronto.duravel)}
+                            </ThemedText>
+                            <ThemedText type="small" themeColor="textoDeApoio">
+                                {TEXTOS_DO_DURAVEL.apoio}
+                            </ThemedText>
+                        </Superficie>
+                    )}
+
                     <View style={styles.secao}>
                         <ThemedText type="smallBold">{TEXTOS.comoVoceRespondeu}</ThemedText>
                         <MatrizDeQuadrantes
@@ -180,6 +211,17 @@ export function TelaDoProgresso({ estado, aoAbrir, aoComecar, aoTentarDeNovo, ao
                     </View>
 
                     <AcertoPorConfianca porConfianca={resumo.porConfianca} />
+
+                    <View testID="certeza-sincera" style={styles.secao}>
+                        <ThemedText type="smallBold">{TEXTOS_DA_CALIBRACAO_SEMANAL.titulo}</ThemedText>
+                        <ThemedText>{semanasCalibradas(pronto.semanas.filter((s) => s.calibrada).length)}</ThemedText>
+                        <ThemedText type="small" themeColor="textSecondary">
+                            {andamentoDaSemana(pronto.semanas.find((s) => !s.fechada) ?? null)}
+                        </ThemedText>
+                        <ThemedText type="small" themeColor="textoDeApoio">
+                            {TEXTOS_DA_CALIBRACAO_SEMANAL.apoio}
+                        </ThemedText>
+                    </View>
 
                     <View style={styles.secao}>
                         <ThemedText type="smallBold">{TEXTOS.meuDominio}</ThemedText>

@@ -131,6 +131,7 @@ export function FimDaLicao({
         respostas: estado.respostas,
         questoes: estado.questoes,
         formaPre,
+        semanas: estado.semanas,
     });
     const medalhasNovas = medalhasNovasDoPasso(conquistas, estado.respostas, topicId, FASE_DO_PASSO[passo]);
     const proximaId = 'topicId' in estado.sugestao ? estado.sugestao.topicId : null;

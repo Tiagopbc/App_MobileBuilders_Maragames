@@ -98,8 +98,8 @@ export class FirebaseProgressRepository implements ProgressRepository {
             respostas: [],
             concluida: false,
             createdAt: Date.now(),
-            // Sem origem (teste, script), os dois campos ficam de fora: o Firestore recusa `undefined`.
-            ...(origem ? { plataforma: origem.plataforma, versaoDoApp: origem.versaoDoApp } : {}),
+            // Sem origem (teste, script), os campos ficam de fora: o Firestore recusa `undefined`.
+            ...(origem ? { plataforma: origem.plataforma, versaoDoApp: origem.versaoDoApp, regraDoXp: origem.regraDoXp } : {}),
         };
         const ref = await addDoc(collection(this.db, 'attempts'), data);
         return { id: ref.id, ...data };

@@ -16,7 +16,7 @@ const GANHAS: Partial<Record<IdDaMedalha, number>> = { primeira_licao: EM_12_11,
 const conquistas: Conquista[] = ORDEM_DAS_MEDALHAS.map((id) => ({
     id,
     ganhaEm: GANHAS[id] ?? null,
-    progresso: id === 'cinco_licoes' ? { feito: 1, total: 5 } : null,
+    progresso: id === 'cinco_licoes' ? { feito: 1, total: 5 } : id === 'certeza_sincera' ? { feito: 2, total: 3 } : null,
 }));
 
 const pronto = { tipo: 'pronto', conquistas } as const;
@@ -37,14 +37,14 @@ describe('a tela de Conquistas', () => {
         await render(<TelaDeConquistas estado={pronto} aoVoltar={aoVoltar} aoTentarDeNovo={aoTentarDeNovo} />);
 
         expect(screen.getByRole('header', { name: 'Conquistas' })).toBeOnTheScreen();
-        expect(screen.getByText('2 de 6')).toBeOnTheScreen();
+        expect(screen.getByText('2 de 7')).toBeOnTheScreen();
         expect(screen.getByText('Medalhas só suas. Elas mostram o que você fez, sem comparar com ninguém.')).toBeOnTheScreen();
     });
 
-    it('mostra as seis medalhas, cada uma com o nome e o que fazer', async () => {
+    it('mostra as sete medalhas, cada uma com o nome e o que fazer', async () => {
         await render(<TelaDeConquistas estado={pronto} aoVoltar={aoVoltar} aoTentarDeNovo={aoTentarDeNovo} />);
 
-        for (const nome of ['Primeira lição', '3 dias seguidos', 'Um módulo inteiro', 'Revisão em dia', 'Ciclo completo', '5 lições']) {
+        for (const nome of ['Primeira lição', '3 dias seguidos', 'Um módulo inteiro', 'Revisão em dia', 'Ciclo completo', '5 lições', 'Certeza sincera']) {
             expect(screen.getByText(nome)).toBeOnTheScreen();
         }
         expect(screen.getByText('Terminar todas as lições de um módulo.')).toBeOnTheScreen();
@@ -56,6 +56,7 @@ describe('a tela de Conquistas', () => {
         expect(screen.getByText('Ganhou em 12/11')).toBeOnTheScreen();
         expect(screen.getByText('Ganhou em 14/11')).toBeOnTheScreen();
         expect(screen.getByText('Bloqueada · 1 de 5')).toBeOnTheScreen();
+        expect(screen.getByText('Bloqueada · 2 de 3')).toBeOnTheScreen();
         expect(screen.getAllByText('Bloqueada')).toHaveLength(3);
     });
 
@@ -87,7 +88,7 @@ describe('a tela de Conquistas', () => {
         await render(<TelaDeConquistas estado={{ tipo: 'carregando' }} aoVoltar={aoVoltar} aoTentarDeNovo={aoTentarDeNovo} />);
 
         expect(screen.queryByText('Primeira lição')).toBeNull();
-        expect(screen.queryByText(/ de 6$/)).toBeNull();
+        expect(screen.queryByText(/ de 7$/)).toBeNull();
     });
 });
 

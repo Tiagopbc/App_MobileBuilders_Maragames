@@ -10,4 +10,5 @@ export const ICONE_DA_MEDALHA: Record<IdDaMedalha, keyof typeof Ionicons.glyphMa
     revisao_em_dia: 'refresh-outline',
     ciclo_completo: 'sync-outline',
     cinco_licoes: 'albums-outline',
+    certeza_sincera: 'compass-outline',
 };

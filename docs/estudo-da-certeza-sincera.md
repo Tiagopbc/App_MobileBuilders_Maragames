@@ -78,10 +78,17 @@ O app já grava em `answers`: confiança, acerto, fase, tempo de resposta e orde
 Precisa entrar no app:
 
 1. **`condicao`** no perfil (`users/{uid}`), sorteada e imutável, como `formaPre`.
-2. **`regraDoXp`** em cada `attempt`, para nunca misturar respostas de regras diferentes.
+2. **`regraDoXp`** em cada `attempt`, para nunca misturar respostas de regras diferentes. *Feito em 10/12/2026*: cada tentativa nova grava `regraDoXp` (`REGRA_DO_XP`, em `src/lib/xp.ts`), e a exportação traz a coluna `regra_do_xp` em cada evento.
 3. **Saídas do app durante a questão** em cada resposta (contagem pelo `AppState`), um indício de busca da resposta fora do app. Não prova cola, mas permite analisar com e sem as respostas suspeitas.
 4. **Aversão a risco**: uma pergunta de 0 a 10 ("Em geral, você é uma pessoa que gosta de arriscar ou que evita riscos?"), validada por Dohmen et al. (2011), no "Sobre você e os jogos", opcional.
 5. **Pergunta de sinceridade** ao fim de cada lição, opcional: "Nesta lição, a certeza que você marcou foi a que você sentia?" (sim, quase sempre, nem sempre). É autorrelato e tem os limites de todo autorrelato, mas dá um segundo olhar sobre o viés estratégico.
+
+### 3.4.1 O que já entrou no app em 10/12/2026
+
+- **Domínio durável** (`src/lib/duravel.ts`): a questão só conta como aprendida com acerto com certeza na revisão de 7 dias; a lição, com ao menos 2 de 3. É a variável de desfecho mais próxima da dor original ("o aluno aprendeu ou só acertou na hora?"). Na exportação: `firmes_na_verificacao_revisada`, `firmes_na_revisao` e `aprendida` por lição; `firmes_na_revisao` e `licoes_aprendidas` por pessoa.
+- **Bônus e medalha por calibração semanal** (`src/lib/calibracao.ts`): +10 XP por semana calibrada (pelo menos 10 respostas, viés absoluto até 0,15) e a medalha "Certeza sincera" com 3 semanas. Na exportação, por pessoa: `semanas_avaliadas`, `semanas_calibradas`, `bonus_de_calibracao` e `vies_medio_semanal`.
+
+O bônus é ele próprio um incentivo à calibração, que se soma à pontuação por certeza. No desenho 2 × 2 acima, ele pertence à condição "pontuação por certeza" (C e D) e deve ficar desligado em A e B; se o estudo quiser medir o efeito do bônus sozinho, ele vira um terceiro fator. Como o viés semanal usa os valores de 37,5%, 62,5% e 87,5%, ele é uma medida aproximada; a análise do artigo deve usar também a resolução (gama ou AUC tipo 2), que não depende dessa conversão.
 
 ### 3.5 Amostra
 

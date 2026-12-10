@@ -40,6 +40,7 @@ import type { DadosDaExportacao, PerfilDoExport, TentativaDoExport } from './exp
 import { DIAS_ATE_A_REVISAO } from './licao';
 import { modulosDosTopicos } from './perfil';
 import { PERFIS_DE_RESPOSTA, perfilDeResposta, type PerfilDeResposta } from './perfis-de-resposta';
+import { REGRA_DO_XP } from './xp';
 
 export type TipoDeAluno = 'domina' | 'aluno_do_curso' | 'com_dificuldade' | 'chutador' | 'confiante_demais' | 'inseguro' | 'desiste_cedo';
 
@@ -463,7 +464,7 @@ export function simularTurma(conteudo: { topicos: readonly Topico[]; questoes: r
         let relogio = consentiuEm + 4 * MINUTO;
         let numero = 0;
 
-        const abrirTentativa = (topicId: string, fase: Fase) => tentativas.push({ id: `${uid}-${topicId}-${fase}`, plataforma, versaoDoApp: '1.0.0' });
+        const abrirTentativa = (topicId: string, fase: Fase) => tentativas.push({ id: `${uid}-${topicId}-${fase}`, plataforma, versaoDoApp: '1.0.0', regraDoXp: REGRA_DO_XP });
 
         /** Uma resposta, de quem sabe ou não a questão: o acerto e a confiança saem juntos. */
         const responder = (questao: Question, fase: Fase, sabe: boolean) => {
@@ -662,6 +663,7 @@ export function bancoFicticio(turma: Turma): BancoFicticio {
             createdAt: r.respondidaEm - r.tempoMs,
             ...(daOrigem?.plataforma ? { plataforma: daOrigem.plataforma } : {}),
             ...(daOrigem?.versaoDoApp ? { versaoDoApp: daOrigem.versaoDoApp } : {}),
+            ...(daOrigem?.regraDoXp ? { regraDoXp: daOrigem.regraDoXp } : {}),
         });
     }
     // O núcleo do perfil que o app exige e que a turma não sorteia: valores que não são de ninguém.
