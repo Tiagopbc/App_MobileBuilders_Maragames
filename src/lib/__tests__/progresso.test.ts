@@ -1,5 +1,12 @@
 import type { Confianca, Fase } from '../../types/domain';
-import { AMOSTRA_MINIMA, historicoDoTopico, resumoDasRespostas, revisaoPorTopico, vereditoDoProgresso } from '../progresso';
+import {
+    AMOSTRA_MINIMA,
+    AMOSTRA_MINIMA_POR_NIVEL,
+    historicoDoTopico,
+    leituraDaCalibracao,     resumoDasRespostas,
+    revisaoPorTopico,
+    vereditoDoProgresso,
+} from '../progresso';
 
 const r = (fase: Fase, questionId: string, correta: boolean, confianca: Confianca, respondidaEm = 1_000) => ({
     fase,
@@ -156,5 +163,37 @@ describe('vereditoDoProgresso', () => {
 
     it('sem respostas, é "poucas" e tudo zero', () => {
         expect(vereditoDoProgresso(q(0, 0, 0, 0))).toEqual({ total: 0, firmes: 0, pontosCegos: 0, poucas: true });
+    });
+});
+
+describe('leituraDaCalibracao', () => {
+    const t = (acertos: number, total: number) => ({ acertos, total });
+    const vazio = t(0, 0);
+
+    it('a amostra mínima por nível é 5', () => {
+        expect(AMOSTRA_MINIMA_POR_NIVEL).toBe(5);
+    });
+
+    it('sem nível com 5 respostas, não há leitura', () => {
+        expect(leituraDaCalibracao({ 1: t(4, 4), 2: t(0, 4), 3: t(0, 4) })).toBeNull();
+    });
+
+    it('certeza que acerta menos de 75% está alta demais', () => {
+        expect(leituraDaCalibracao({ 1: vazio, 2: vazio, 3: t(5, 7) })).toBe('certeza_alta_demais'); // 71%
+        expect(leituraDaCalibracao({ 1: vazio, 2: vazio, 3: t(3, 4) })).toBeNull(); // 4 respostas não bastam
+    });
+
+    it('certeza em 75% ou mais está bem', () => {
+        expect(leituraDaCalibracao({ 1: vazio, 2: vazio, 3: t(6, 8) })).toBe('calibrada');
+    });
+
+    it('palpite que acerta 50% ou mais, ou dúvida em 75% ou mais: acerta mais do que marca', () => {
+        expect(leituraDaCalibracao({ 1: t(3, 6), 2: vazio, 3: vazio })).toBe('acerta_mais_do_que_marca');
+        expect(leituraDaCalibracao({ 1: vazio, 2: t(6, 8), 3: vazio })).toBe('acerta_mais_do_que_marca');
+        expect(leituraDaCalibracao({ 1: t(2, 6), 2: t(5, 8), 3: vazio })).toBe('calibrada');
+    });
+
+    it('a certeza alta demais vem antes de acertar mais do que marca', () => {
+        expect(leituraDaCalibracao({ 1: t(5, 5), 2: vazio, 3: t(2, 5) })).toBe('certeza_alta_demais');
     });
 });

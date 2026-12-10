@@ -74,13 +74,15 @@ Os riscos concretos, em ordem de importância:
 1. **Subconfiança por medo do −4**, maior em quem é mais avesso a risco, o que enviesa a calibração que o relatório mede e pode criar diferença entre grupos (sexo, por exemplo) que vem do incentivo e não do conhecimento.
 2. **Cola sem supervisão**, que com o incentivo de "Tenho certeza" vira o caminho mais rentável.
 3. **Desmotivação com saldo negativo** em quem erra muito no começo.
-4. **Distorções que o código já tem:** o piso em 0 no total acumulado (`xpDasLicoes`) torna o erro com certeza mais barato para quem está perto de zero, o que incentiva arriscar; e contar só a resposta mais recente de cada questão por fase precisa ser conferido, porque se der para refazer uma questão depois de ver o gabarito, marcar certeza vira aposta sem custo.
+4. **O piso em 0 no total acumulado** (`xpDasLicoes`) torna o erro com certeza mais barato para quem está perto de zero, o que incentiva arriscar. O efeito é pequeno e só aparece no começo.
+
+Conferido e descartado: refazer uma questão depois de ver o gabarito. O bloco só pergunta o que ainda não tem resposta naquela fase (`pendentes`, em `src/hooks/use-bloco.ts`), e reabrir um bloco concluído mostra o resultado. Não há como trocar um erro com certeza por um acerto com certeza na mesma questão.
 
 ## 5. Ajustes recomendados
 
 1. **Apresentar o método como formativo.** O XP serve para a pessoa aprender a se calibrar; a nota de domínio continua sem peso de confiança, como já é. Isso está alinhado com os estudos de CBM, em que os alunos aceitam o método na revisão e rejeitam na prova.
-2. **Mostrar a calibração, não só o XP.** Um retorno do tipo "quando você marcou Tenho certeza, acertou 60%" é o que ensina metacognição. O relatório já calcula; vale aparecer para o aluno de forma simples.
-3. **Não mostrar a tabela de viradas em percentual** na tela da questão; explicar em uma frase ("errar com certeza custa caro, o palpite nunca perde"), seguindo Danz et al. (2022).
+2. **Mostrar a calibração, não só o XP.** O Progresso e a página do tópico já mostravam o acerto em cada nível. Desde 10/12 mostram também uma frase sobre o que esse acerto diz (`leituraDaCalibracao`, em `src/lib/progresso.ts`): certeza alta demais, quando "Tenho certeza" acerta menos de 75%; acerta mais do que marca, quando "Palpite" acerta 50% ou mais ou "Tenho dúvida" acerta 75% ou mais; ou certeza que combina com o acerto. Só com 5 respostas ou mais no nível.
+3. **Não mostrar as viradas em percentual**, seguindo Danz et al. (2022). Já é assim: as Regras do jogo mostram os pontos de cada nível e explicam em uma frase ("O palpite nunca tira ponto. Errar com certeza custa mais, por isso a certeza compensa quando você realmente sabe."), sem os 50% e 75%. A frase nova da calibração também não mostra percentual.
 4. **Rever o piso em 0** no total: ou piso sem efeito no incentivo (mostrar o saldo real em outro lugar), ou aceitar e registrar como limitação.
 5. **Medir a subconfiança por grupo** no plano de análise: comparar a calibração por sexo e por faixa etária, porque a literatura prevê diferença causada pela penalidade.
 6. **Se houver condições de testar,** comparar o −4 com um erro mais leve ou com a versão sem XP por certeza. O erro mais leve precisa manter as três faixas: com −2 na certeza, "Tenho dúvida" nunca é a melhor escolha (Palpite abaixo de 50%, Certeza acima), e o teste mediria o sumiço do nível do meio, não a penalidade. Um candidato que preserva as três é 0, −1 e −3, com viradas em 50% e 67%. É o único jeito de saber se o incentivo muda alguma coisa no seu público.

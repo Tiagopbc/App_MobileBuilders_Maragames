@@ -1,6 +1,6 @@
 import type { Confianca, Fase } from '../../types/domain';
 import type { EstadoDaLicao, QuestaoDaLicao } from '../licao';
-import { somarXp, xpDaResposta, xpDasLicoes, xpDeHoje } from '../xp';
+import { VIRADA_DA_CERTEZA, VIRADA_DA_DUVIDA, somarXp, xpDaResposta, xpDasLicoes, xpDeHoje } from '../xp';
 
 describe('xpDaResposta', () => {
     it.each([
@@ -226,3 +226,19 @@ describe('xpDeHoje', () => {
     });
 });
 
+
+describe('viradas', () => {
+    const esperado = (p: number, c: 1 | 2 | 3) => p * xpDaResposta(true, c) + (1 - p) * xpDaResposta(false, c);
+
+    it('nas viradas, os dois níveis vizinhos rendem o mesmo em média', () => {
+        expect(esperado(VIRADA_DA_DUVIDA, 2)).toBeCloseTo(esperado(VIRADA_DA_DUVIDA, 1));
+        expect(esperado(VIRADA_DA_CERTEZA, 3)).toBeCloseTo(esperado(VIRADA_DA_CERTEZA, 2));
+    });
+
+    it('cada faixa tem o seu nível como o melhor', () => {
+        const melhor = (p: number) => ([1, 2, 3] as const).reduce((a, b) => (esperado(p, b) > esperado(p, a) ? b : a));
+        expect(melhor(0.4)).toBe(1);
+        expect(melhor(0.6)).toBe(2);
+        expect(melhor(0.9)).toBe(3);
+    });
+});
