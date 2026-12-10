@@ -72,6 +72,13 @@ describe('semanasDeCalibracao', () => {
         expect(semanas(pratica(10, 5, 3))[0].calibrada).toBe(false);
     });
 
+    it('no limite exato da tolerância, a semana é calibrada, apesar do arredondamento', () => {
+        // 5 com certeza e 5 com dúvida: 75% declarado; 6 certas: 60%. O viés é 0,15, o limite.
+        const respostas = [...pratica(5, 5, 3), ...pratica(5, 1, 2, SEGUNDA + HORA)];
+
+        expect(semanas(respostas)[0].calibrada).toBe(true);
+    });
+
     it('certeza de menos também não: Palpite em tudo, tudo certo', () => {
         expect(semanas(pratica(10, 10, 1))[0].calibrada).toBe(false);
     });

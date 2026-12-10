@@ -129,7 +129,7 @@ export function semanasDeCalibracao(entrada: EntradaDaCalibracao): SemanaDeCalib
                 vies,
                 fechada,
                 calibrada:
-                    fechada && contadas.length >= RESPOSTAS_POR_SEMANA && vies !== null && Math.abs(vies) <= TOLERANCIA_DA_CALIBRACAO,
+                    fechada && contadas.length >= RESPOSTAS_POR_SEMANA && vies !== null && Math.abs(vies) <= TOLERANCIA_DA_CALIBRACAO + 1e-9, // a folga cobre o arredondamento: 0,75 − 0,6 dá 0,15000000000000002
             };
         });
 }
