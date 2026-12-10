@@ -21,7 +21,7 @@ export default function BoasVindasScreen() {
 
     const conquistas =
         estado.tipo === 'pronto'
-            ? conquistasDoAluno({ licoes: estado.licoes, respostas: estado.respostas, questoes: estado.questoes, formaPre })
+            ? conquistasDoAluno({ licoes: estado.licoes, respostas: estado.respostas, questoes: estado.questoes, formaPre, semanas: estado.semanas })
             : [];
     const numeros =
         estado.tipo === 'pronto'

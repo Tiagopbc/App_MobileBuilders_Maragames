@@ -24,6 +24,7 @@ export default function ConquistasScreen() {
                       respostas: estado.respostas,
                       questoes: estado.questoes,
                       formaPre,
+                      semanas: estado.semanas,
                   }),
               }
             : { tipo: estado.tipo };

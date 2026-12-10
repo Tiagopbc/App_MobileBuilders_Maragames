@@ -195,6 +195,36 @@ describe('a tela de Progresso', () => {
         expect(screen.getByLabelText('Palpite: sem respostas')).toBeOnTheScreen();
     });
 
+    it('O que ficou só aparece depois da primeira revisão, com o acerto com certeza na hora e 7 dias depois', async () => {
+        mdaAteAVerificacao();
+        await abrirEm('/progresso');
+        expect(await screen.findByText('Como você respondeu')).toBeOnTheScreen();
+        expect(screen.queryByTestId('o-que-ficou')).toBeNull();
+    });
+
+    it('com a revisão feita, O que ficou conta a lição aprendida pela certeza na revisão', async () => {
+        const quando = Date.now() - 8 * DIA;
+        respondida('pre', 'mda_a1', quando, false);
+        respondida('pratica', 'mda_p1', quando);
+        respondida('pos', 'mda_b1', quando);
+        respondida('reteste', 'mda_b1');
+        await abrirEm('/progresso');
+
+        const cartao = within(await screen.findByTestId('o-que-ficou'));
+        expect(cartao.getByText('O que ficou')).toBeOnTheScreen();
+        expect(cartao.getByText('1 de 1 lição aprendida')).toBeOnTheScreen();
+        expect(cartao.getByText('Na verificação 1 de 1 com certeza → 7 dias depois 1 de 1')).toBeOnTheScreen();
+    });
+
+    it('Certeza sincera conta as semanas calibradas e diz quanto falta para a semana atual contar', async () => {
+        respondida('pratica', 'gdd_p1');
+        await abrirEm('/progresso');
+
+        const secao = within(await screen.findByTestId('certeza-sincera'));
+        expect(secao.getByText('Nenhuma semana calibrada ainda')).toBeOnTheScreen();
+        expect(secao.getByText('Esta semana: 1 de 10 respostas para contar.')).toBeOnTheScreen();
+    });
+
     it('Meu domínio lista cada lição com resposta à vista: domínio, antes e depois e pontos cegos', async () => {
         mdaAteAVerificacao();
         respondida('pratica', 'gdd_p1');

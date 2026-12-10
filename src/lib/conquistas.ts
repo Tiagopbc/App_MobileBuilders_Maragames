@@ -2,15 +2,19 @@
 // Firebase, sem estado. Nada aqui é gravado: a medalha é ganha quando a conta fecha, e a data é a
 // do momento em que a resposta que a fechou passou a poder aparecer.
 //
-// Duas regras valem para todas: nenhuma medalha depende da certeza declarada nem de ter errado, e
-// nenhuma revela acerto no meio de uma fase medida. Por isso a lição só conta quando a verificação
-// termina (e a revisão, só quando é concluída), os mesmos cortes de `respostasAVista`.
-// A exceção é "3 dias seguidos": conta dias com qualquer resposta, como a sequência da carta, porque
-// um dia com resposta não diz nada sobre acerto.
+// Duas regras valem para todas: nenhuma revela acerto no meio de uma fase medida, e nenhuma depende
+// de ter errado. Por isso a lição só conta quando a verificação termina (e a revisão, só quando é
+// concluída), os mesmos cortes de `respostasAVista`.
+// "3 dias seguidos" conta dias com qualquer resposta, como a sequência da carta, porque um dia com
+// resposta não diz nada sobre acerto.
+// "Certeza sincera" é a única que depende da certeza declarada, e de propósito: premia a semana em
+// que a certeza combinou com o acerto (src/lib/calibracao.ts). Ela olha a semana inteira, depois
+// de fechada, e não a questão: uma resposta só não ganha nem perde a medalha.
 
 import type { Answer, Fase, FormaPre } from '../types/domain';
 import { questoesDoBlocoMedido } from './bloco';
 import { diaDeCalendario } from './calendario';
+import { SEMANAS_PARA_A_MEDALHA, type SemanaDeCalibracao } from './calibracao';
 import { DIAS_ATE_A_REVISAO, licaoFeita, type Licao, type QuestaoDaLicao } from './licao';
 
 export type IdDaMedalha =
@@ -19,7 +23,8 @@ export type IdDaMedalha =
     | 'modulo_inteiro'
     | 'revisao_em_dia'
     | 'ciclo_completo'
-    | 'cinco_licoes';
+    | 'cinco_licoes'
+    | 'certeza_sincera';
 
 // A ordem da grade na tela.
 export const ORDEM_DAS_MEDALHAS: readonly IdDaMedalha[] = [
@@ -29,6 +34,7 @@ export const ORDEM_DAS_MEDALHAS: readonly IdDaMedalha[] = [
     'revisao_em_dia',
     'ciclo_completo',
     'cinco_licoes',
+    'certeza_sincera',
 ];
 
 const LICOES_PARA_A_MEDALHA = 5;
@@ -44,6 +50,7 @@ export interface EntradaDasConquistas {
     respostas: readonly Pick<Answer, 'questionId' | 'fase' | 'respondidaEm'>[]; // todas as do aluno
     questoes: readonly QuestaoDaLicao[];
     formaPre: FormaPre | null;
+    semanas: readonly Pick<SemanaDeCalibracao, 'calibrada' | 'fim'>[]; // `semanasDeCalibracao`
 }
 
 const menor = (valores: readonly number[]): number | null => (valores.length > 0 ? Math.min(...valores) : null);
@@ -92,7 +99,7 @@ function modulos(licoes: EntradaDasConquistas['licoes'], feitas: readonly (numbe
     return { progresso: maisAdiantado, ganhaEm: menor(prontosEm) };
 }
 
-/** As seis medalhas, na ordem da tela, com a data de cada uma que já foi ganha. */
+/** As medalhas, na ordem da tela, com a data de cada uma que já foi ganha. */
 export function conquistasDoAluno(entrada: EntradaDasConquistas): Conquista[] {
     const { licoes, respostas } = entrada;
     const feitas = licoes.map((licao) => feitaEm(licao, entrada));
@@ -106,6 +113,8 @@ export function conquistasDoAluno(entrada: EntradaDasConquistas): Conquista[] {
         (c) => diaDeCalendario(c.concluidaEm) === diaDeCalendario(c.feitaEm) + DIAS_ATE_A_REVISAO
     );
     const modulo = modulos(licoes, feitas);
+    // A semana calibrada conta quando fecha, na segunda 00:00.
+    const calibradas = entrada.semanas.filter((s) => s.calibrada).map((s) => s.fim).sort((a, b) => a - b);
 
     const porId: Record<IdDaMedalha, Omit<Conquista, 'id'>> = {
         primeira_licao: { ganhaEm: datasDasFeitas[0] ?? null, progresso: null },
@@ -117,11 +126,15 @@ export function conquistasDoAluno(entrada: EntradaDasConquistas): Conquista[] {
             ganhaEm: datasDasFeitas[LICOES_PARA_A_MEDALHA - 1] ?? null,
             progresso: { feito: Math.min(datasDasFeitas.length, LICOES_PARA_A_MEDALHA), total: LICOES_PARA_A_MEDALHA },
         },
+        certeza_sincera: {
+            ganhaEm: calibradas[SEMANAS_PARA_A_MEDALHA - 1] ?? null,
+            progresso: { feito: Math.min(calibradas.length, SEMANAS_PARA_A_MEDALHA), total: SEMANAS_PARA_A_MEDALHA },
+        },
     };
     return ORDEM_DAS_MEDALHAS.map((id) => ({ id, ...porId[id] }));
 }
 
-/** Quantas medalhas já têm data: o "2/6" da carta e o "2 de 6" da tela. */
+/** Quantas medalhas já têm data: o "2/7" da carta e o "2 de 7" da tela. */
 export function medalhasGanhas(conquistas: readonly Pick<Conquista, 'ganhaEm'>[]): number {
     return conquistas.filter((c) => c.ganhaEm !== null).length;
 }

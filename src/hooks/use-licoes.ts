@@ -5,7 +5,9 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { repositorio } from '@/data/repositorio';
+import { bonusDeCalibracao, semanasDeCalibracao, type SemanaDeCalibracao } from '@/lib/calibracao';
 import { dominioPorTopico, type Dominio } from '@/lib/dominio';
+import { dominioDuravel, type DominioDuravel } from '@/lib/duravel';
 import { licoesDoAluno, respostasAVista, resultadoDaLicao, type Licao, type ResultadoDaLicao } from '@/lib/licao';
 import { sugestaoDoDia, type Sugestao } from '@/lib/sugestao';
 import { sequenciaDeDias } from '@/lib/sequencia';
@@ -32,7 +34,9 @@ export type EstadoDasLicoes =
           tipo: 'pronto';
           licoes: LicaoDoAluno[]; // na ordem sugerida do conteúdo
           sugestao: Sugestao; // o passo único do "Para hoje"
-          xp: number | null; // total à vista; null enquanto nada conta (item 14)
+          xp: number | null; // total à vista, com o bônus das semanas calibradas; null enquanto nada conta (item 14)
+          semanas: SemanaDeCalibracao[]; // a calibração de cada semana, para o bônus e a medalha
+          duravel: DominioDuravel; // o que ficou firme na revisão, 7 dias depois
           sequencia: number; // dias seguidos com resposta
           agora: number; // ms; o instante da leitura, de que saem o "hoje" da home e a semana
           aVista: Answer[]; // as respostas que já podem virar número na tela
@@ -65,6 +69,7 @@ export function useLicoes({ uid, formaPre, relogio = Date.now }: EntradaDasLicoe
             const licoes = licoesDoAluno({ topicos: topicos.map((t) => t.id), respostas, questoes, formaPre, agora });
             const aVista = respostasAVista(respostas, licoes);
             const dominios = dominioPorTopico(aVista);
+            const semanas = semanasDeCalibracao({ respostas, licoes, agora });
 
             novo = {
                 tipo: 'pronto',
@@ -79,7 +84,10 @@ export function useLicoes({ uid, formaPre, relogio = Date.now }: EntradaDasLicoe
                     };
                 }),
                 sugestao: sugestaoDoDia(licoes),
-                xp: xpDasLicoes(respostas, licoes),
+                // O mesmo que `xpTotal`, sem refazer as semanas.
+                xp: xpDasLicoes(respostas, licoes, bonusDeCalibracao(semanas)),
+                semanas,
+                duravel: dominioDuravel(respostas, licoes),
                 sequencia: sequenciaDeDias(respostas, agora),
                 agora,
                 aVista,

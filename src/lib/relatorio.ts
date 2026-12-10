@@ -761,6 +761,7 @@ function blocoDoResumo(c: Contexto): string {
     // 1. Em resumo
     const retencao = destaque(ind.retencao);
     const pontosCegos = destaque(ind.pontosCegos);
+    const duravel = destaque(ind.duravel.naRevisao);
     const { pessoas } = ind.incerteza;
     // O ganho segue o corte de amostra, como os outros cartões: sobre poucas respostas, não é número.
     const ganhoPequeno = pequena(ind.pre) || pequena(ind.pos);
@@ -798,6 +799,7 @@ function blocoDoResumo(c: Contexto): string {
                           (incluiZero(calibracao) ? ' · sem evidência de que a certeza diga algo' : '')
                   )) +
             cartao('Retenção', retencao.valor, `${retencao.contagem}acertos que continuaram certos 7 dias depois`) +
+            cartao('Domínio durável', duravel.valor, `${duravel.contagem}questões da revisão acertadas com certeza, 7 dias depois`) +
             cartao('Ponto cego', pontosCegos.valor, `${pontosCegos.contagem}respostas erradas com certeza`) +
             `</div>`
     );
@@ -819,6 +821,10 @@ function blocoDaAprendizagem(c: Contexto): string {
             barra('Verificação', ind.pos, 'depois') +
             barra('Revisão', ind.reteste, 'revisao') +
             `<p class="nota">Só entram as lições com o diagnóstico e a verificação completos. A revisão conta quem voltou: ${ind.revisadas} de ${ind.verificadas} ${ind.verificadas === 1 ? 'lição' : 'lições'}.</p>` +
+            `<h3>Acerto com certeza, na hora e 7 dias depois</h3>` +
+            barra('Verificação', ind.duravel.naVerificacao, 'depois') +
+            barra('Revisão', ind.duravel.naRevisao, 'revisao') +
+            `<p class="nota">O domínio durável: só conta como aprendido o que a pessoa acertou com Tenho certeza na revisão, 7 dias depois. As duas barras são das mesmas questões, das lições revisadas. Acertar na hora mede desempenho; acertar com certeza uma semana depois mede o que ficou. Lições aprendidas, com ao menos 2 de cada 3 questões firmes na revisão: ${ind.duravel.licoesAprendidas} de ${ind.revisadas}.</p>` +
             `<h3>Por tópico</h3>` +
             (ind.cobertura.length === 0
                 ? ''

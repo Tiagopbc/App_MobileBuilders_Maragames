@@ -95,6 +95,7 @@ export async function lerDadosDoBanco(): Promise<DadosDaExportacao> {
             id: d.id,
             plataforma: d.data().plataforma,
             versaoDoApp: d.data().versaoDoApp,
+            regraDoXp: d.data().regraDoXp,
         })),
         autoavaliacoes: autoavaliacoes.docs.map((d) => ({
             uid: d.id,

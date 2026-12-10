@@ -42,24 +42,25 @@ const revisao = (quando: number) => varias('reteste', FORMA_B, quando);
 const gddFeita = (quando = DIA_1) => varias('pratica', ['gdd_p1', 'gdd_p2'], quando);
 const cFeita = (topico: string, quando = DIA_1) => [r('pratica', `${topico}_p1`, quando)];
 
-function conquistas(respostas: RespostaDaLicao[], agora = DIA_1) {
+function conquistas(respostas: RespostaDaLicao[], agora = DIA_1, semanas: { calibrada: boolean; fim: number }[] = []) {
     const licoes = licoesDoAluno({ topicos: TOPICOS, respostas, questoes: QUESTOES, formaPre: 'A', agora });
     return conquistasDoAluno({
         licoes: licoes.map((l) => ({ ...l, modulo: MODULOS[l.topicId] ?? null })),
         respostas,
         questoes: QUESTOES,
         formaPre: 'A',
+        semanas,
     });
 }
 const medalha = (respostas: RespostaDaLicao[], id: IdDaMedalha, agora = DIA_1) =>
     conquistas(respostas, agora).find((c) => c.id === id)!;
 
 describe('conquistasDoAluno', () => {
-    it('sem resposta nenhuma, as seis medalhas existem, na ordem, e nenhuma foi ganha', () => {
+    it('sem resposta nenhuma, as sete medalhas existem, na ordem, e nenhuma foi ganha', () => {
         const todas = conquistas([]);
 
         expect(todas.map((c) => c.id)).toEqual(ORDEM_DAS_MEDALHAS);
-        expect(todas).toHaveLength(6);
+        expect(todas).toHaveLength(7);
         expect(todas.every((c) => c.ganhaEm === null)).toBe(true);
         expect(medalhasGanhas(todas)).toBe(0);
     });
@@ -184,6 +185,7 @@ describe('conquistasDoAluno', () => {
                 respostas: gddFeita(),
                 questoes: QUESTOES,
                 formaPre: 'A',
+                semanas: [],
             });
 
             expect(todas.find((c) => c.id === 'modulo_inteiro')).toMatchObject({ ganhaEm: null, progresso: null });
@@ -257,6 +259,26 @@ describe('conquistasDoAluno', () => {
             ];
 
             expect(medalha(respostas, 'cinco_licoes')).toMatchObject({ ganhaEm: DIA_1 + 4 * DIA, progresso: { feito: 5, total: 5 } });
+        });
+    });
+});
+
+describe('Certeza sincera', () => {
+    const semana = (fim: number, calibrada: boolean) => ({ fim, calibrada });
+
+    it('vale quando fecha a terceira semana calibrada, seguidas ou não', () => {
+        const semanas = [semana(DIA_1, true), semana(DIA_1 + 7 * DIA, false), semana(DIA_1 + 14 * DIA, true), semana(DIA_1 + 21 * DIA, true)];
+        const certeza = conquistas([], DIA_1 + 30 * DIA, semanas).find((c) => c.id === 'certeza_sincera')!;
+
+        expect(certeza).toEqual({ id: 'certeza_sincera', ganhaEm: DIA_1 + 21 * DIA, progresso: { feito: 3, total: 3 } });
+    });
+
+    it('com duas semanas calibradas, ainda não, e o progresso diz quantas faltam', () => {
+        const semanas = [semana(DIA_1, true), semana(DIA_1 + 7 * DIA, true), semana(DIA_1 + 14 * DIA, false)];
+
+        expect(conquistas([], DIA_1, semanas).find((c) => c.id === 'certeza_sincera')).toMatchObject({
+            ganhaEm: null,
+            progresso: { feito: 2, total: 3 },
         });
     });
 });

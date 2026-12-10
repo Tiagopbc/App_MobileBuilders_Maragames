@@ -228,16 +228,19 @@ describe('os textos das Conquistas', () => {
             'Revisão em dia',
             'Ciclo completo',
             '5 lições',
+            'Certeza sincera',
         ]);
         expect(MEDALHAS_DO_APP.modulo_inteiro.descricao).toBe('Terminar todas as lições de um módulo.');
         expect(MEDALHAS_DO_APP.ciclo_completo.descricao).toBe('Terminar uma lição com a revisão feita.');
     });
 
-    it('nenhuma medalha fala em certeza, em acerto ou em ranking', () => {
+    it('nenhuma medalha fala em ranking, e só a Certeza sincera fala em certeza e acerto, porque é o que ela premia', () => {
         for (const id of ORDEM_DAS_MEDALHAS) {
             const { nome, descricao } = MEDALHAS_DO_APP[id];
-            expect(`${nome} ${descricao}`).not.toMatch(/certeza|acert|errad|erro|ranking|melhor/i);
+            expect(`${nome} ${descricao}`).not.toMatch(/errad|erro|ranking|melhor/i);
+            if (id !== 'certeza_sincera') expect(`${nome} ${descricao}`).not.toMatch(/certeza|acert/i);
         }
+        expect(MEDALHAS_DO_APP.certeza_sincera.descricao).toBe('Ter 3 semanas em que a sua certeza combinou com o seu acerto.');
         expect(TEXTOS_DAS_CONQUISTAS.apoio).toBe('Medalhas só suas. Elas mostram o que você fez, sem comparar com ninguém.');
     });
 

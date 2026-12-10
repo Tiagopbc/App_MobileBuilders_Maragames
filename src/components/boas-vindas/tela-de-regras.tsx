@@ -39,6 +39,7 @@ export function TelaDeRegras({ aoVoltar }: { aoVoltar: () => void }) {
                 <CardDaRegra titulo={pontos.titulo}>
                     <TabelaDePontos />
                     <ThemedText themeColor="textoDeApoio">{pontos.apoio}</ThemedText>
+                    <ThemedText themeColor="textoDeApoio">{pontos.bonus}</ThemedText>
                 </CardDaRegra>
 
                 <CardDaRegra titulo={resultado.titulo}>

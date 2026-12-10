@@ -1,6 +1,7 @@
 import type { Confianca, Fase } from '../../types/domain';
 import type { EstadoDaLicao, QuestaoDaLicao } from '../licao';
-import { VIRADA_DA_CERTEZA, VIRADA_DA_DUVIDA, somarXp, xpDaResposta, xpDasLicoes, xpDeHoje } from '../xp';
+import { BONUS_POR_SEMANA_CALIBRADA } from '../calibracao';
+import { VIRADA_DA_CERTEZA, VIRADA_DA_DUVIDA, somarXp, xpDaResposta, xpDasLicoes, xpDeHoje, xpTotal } from '../xp';
 
 describe('xpDaResposta', () => {
     it.each([
@@ -223,6 +224,47 @@ describe('xpDeHoje', () => {
         const noite = Date.UTC(2026, 9, 7, 1);
 
         expect(hoje([r('pratica', 'mda_p1', true, 3, DIA_1)], noite)).toBe(3);
+    });
+
+    it('o bônus da semana calibrada entra no dia em que a semana fecha, na segunda', () => {
+        // 10 práticas de terça, 06/10, 9 certas com certeza: a semana fecha na segunda, 12/10.
+        const semana = Array.from({ length: 10 }, (_, i) => ({ ...r('pratica', `gdd_s${i}`, i < 9, 3, DIA_1 + i * 1000), topicId: 'gdd' }));
+        const segunda = Date.UTC(2026, 9, 12, 15);
+
+        expect(hoje(semana, segunda)).toBe(BONUS_POR_SEMANA_CALIBRADA);
+        expect(hoje(semana, segunda - DIA)).toBe(0);
+    });
+});
+
+describe('xpTotal', () => {
+    // Terça, 06/10/2026, meio-dia em São Luís; a semana fecha na segunda, 12/10.
+    const TERCA = Date.UTC(2026, 9, 6, 15);
+    const SEGUNDA_SEGUINTE = Date.UTC(2026, 9, 12, 15);
+    const pratica = (n: number, certas: number, confianca: Confianca) =>
+        Array.from({ length: n }, (_, i) => ({
+            fase: 'pratica' as const,
+            questionId: `gdd_p${i}`,
+            topicId: 'gdd',
+            correta: i < certas,
+            confianca,
+            respondidaEm: TERCA + i * 1000,
+        }));
+
+    it('soma ao XP das lições o bônus das semanas calibradas que já fecharam', () => {
+        const respostas = pratica(10, 9, 3); // 9 × 3 − 4 = 23
+
+        expect(xpTotal(respostas, [], TERCA)).toBe(23);
+        expect(xpTotal(respostas, [], SEGUNDA_SEGUINTE)).toBe(23 + BONUS_POR_SEMANA_CALIBRADA);
+    });
+
+    it('a semana com certeza demais não dá bônus', () => {
+        const respostas = pratica(10, 5, 3); // 5 × 3 − 5 × 4 = −5
+
+        expect(xpTotal(respostas, [], SEGUNDA_SEGUINTE)).toBe(0);
+    });
+
+    it('sem nada à vista, continua null', () => {
+        expect(xpTotal([], [], SEGUNDA_SEGUINTE)).toBeNull();
     });
 });
 

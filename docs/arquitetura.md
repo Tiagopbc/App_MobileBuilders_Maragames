@@ -43,6 +43,12 @@ Cada resposta leva a escolha e a confiança: 1 Palpite, 2 Tenho dúvida, 3 Tenho
 
 O XP segue a pontuação por certeza de Gardner-Medwin, com o erro adaptado para 4 alternativas: acerto vale 1, 2 ou 3; erro vale 0, −1 ou −4. Errar com certeza custa caro, e o palpite nunca perde ponto. O que a literatura diz sobre esse método, com riscos e ajustes, está em [embasamento-da-pontuacao-por-certeza.md](embasamento-da-pontuacao-por-certeza.md).
 
+A pontuação de cada questão não diz se a certeza foi sincera, então a sinceridade é premiada por semana. Uma semana (segunda a domingo, em São Luís) é **calibrada** quando fecha com pelo menos 10 respostas à vista e a certeza média declarada fica a até 15 pontos do acerto. Para a conta, Palpite declara 37,5%, Tenho dúvida 62,5% e Tenho certeza 87,5%, o meio da faixa em que cada nível rende mais XP. Cada semana calibrada soma +10 XP ao total, e três delas, seguidas ou não, dão a medalha "Certeza sincera". A semana só conta depois de fechada e a resposta de um bloco sem feedback entra na semana em que o bloco termina, então nenhuma resposta isolada ganha ou perde o bônus, e nenhuma semana fechada muda depois. As regras ficam em `src/lib/calibracao.ts`.
+
+## Domínio durável
+
+Acertar na verificação mede desempenho na hora; o que responde se a pessoa aprendeu é a revisão, 7 dias depois. Por isso a medida principal de aprendizagem é o **domínio durável**: uma questão só conta como aprendida quando a revisão foi acertada com Tenho certeza (Firme), e uma lição conta como aprendida com ao menos 2 das 3 questões da revisão Firmes. O Progresso mostra isso no cartão "O que ficou", com o acerto com certeza na verificação ao lado do da revisão, e o relatório para a Beast Maragames traz o mesmo par para a turma. As regras ficam em `src/lib/duravel.ts`.
+
 ## Camadas
 
 ```mermaid
@@ -93,11 +99,13 @@ As regras ficam em `firestore.rules` e são testadas no emulador do Firestore (`
 | `pergunta.ts` | Regras da tela da questão: o que precisa estar marcado para confirmar e a resposta que a confirmação gera |
 | `embaralhar.ts` | Ordem das alternativas por semente, igual em qualquer aparelho |
 | `quadrante.ts` | Acerto × confiança |
-| `xp.ts` | XP por resposta e por lição |
+| `xp.ts` | XP por resposta, por lição e o total com o bônus de calibração; o nome da regra gravado em cada tentativa (`REGRA_DO_XP`) |
 | `resultado.ts` | Resultado de um bloco: acertos, XP, quadrantes e o que revisar primeiro |
 | `dominio.ts` | Taxa de acerto por tópico |
 | `progresso.ts` | Os números da tela de Progresso |
-| `conquistas.ts` | As seis medalhas pessoais e quando cada uma é ganha |
+| `conquistas.ts` | As sete medalhas pessoais e quando cada uma é ganha |
+| `calibracao.ts` | A calibração de cada semana, o bônus de XP das semanas calibradas e a base da medalha "Certeza sincera" |
+| `duravel.ts` | O domínio durável: o que ficou Firme na revisão, por lição e no total |
 | `sequencia.ts` | Dias de calendário seguidos com resposta |
 | `calendario.ts` | O dia de calendário em fuso fixo (São Luís, UTC−3) |
 | `participante.ts` | A forma do diagnóstico (A ou B), alternada pela ordem de aceite do termo |

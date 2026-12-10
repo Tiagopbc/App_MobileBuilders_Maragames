@@ -216,19 +216,19 @@ describe('a carta da pessoa jogadora', () => {
         expect(screen.queryByText(/Responda uma questão/)).toBeNull();
     });
 
-    it('no primeiro acesso, nenhuma medalha: 0/6, que leva às Conquistas', async () => {
+    it('no primeiro acesso, nenhuma medalha: 0/7, que leva às Conquistas', async () => {
         await abrirEm('/');
 
-        expect(await screen.findByText('0/6')).toBeOnTheScreen();
-        expect(screen.getByRole('link', { name: '0 de 6 medalhas' })).toBeOnTheScreen();
+        expect(await screen.findByText('0/7')).toBeOnTheScreen();
+        expect(screen.getByRole('link', { name: '0 de 7 medalhas' })).toBeOnTheScreen();
     });
 
     it('a primeira lição feita vale a primeira medalha', async () => {
         respondidaHoje();
         await abrirEm('/');
 
-        expect(await screen.findByRole('link', { name: '1 de 6 medalhas' })).toBeOnTheScreen();
-        expect(screen.getByText('1/6')).toBeOnTheScreen();
+        expect(await screen.findByRole('link', { name: '1 de 7 medalhas' })).toBeOnTheScreen();
+        expect(screen.getByText('1/7')).toBeOnTheScreen();
     });
 
     it('se as lições não carregam, a carta aparece só com a arte e o apelido, e o Jogar continua funcionando', async () => {
@@ -297,16 +297,16 @@ describe('a entrada para o Como jogar', () => {
 });
 
 describe('as Conquistas', () => {
-    it('abrem pelo número de medalhas da carta, com as seis medalhas e a contagem', async () => {
+    it('abrem pelo número de medalhas da carta, com as sete medalhas e a contagem', async () => {
         respondidaHoje();
         const rotas = await abrirEm('/');
 
-        await userEvent.setup().press(await screen.findByRole('link', { name: '1 de 6 medalhas' }));
+        await userEvent.setup().press(await screen.findByRole('link', { name: '1 de 7 medalhas' }));
 
         expect(await screen.findByRole('header', { name: 'Conquistas' })).toBeOnTheScreen();
         expect(rotas.caminho()).toBe('/conquistas');
-        expect(screen.getByText('1 de 6')).toBeOnTheScreen();
-        for (const nome of ['Primeira lição', '3 dias seguidos', 'Um módulo inteiro', 'Revisão em dia', 'Ciclo completo', '5 lições']) {
+        expect(screen.getByText('1 de 7')).toBeOnTheScreen();
+        for (const nome of ['Primeira lição', '3 dias seguidos', 'Um módulo inteiro', 'Revisão em dia', 'Ciclo completo', '5 lições', 'Certeza sincera']) {
             expect(screen.getByText(nome)).toBeOnTheScreen();
         }
     });
@@ -319,13 +319,14 @@ describe('as Conquistas', () => {
         expect(primeira.getByText(/^Ganhou em \d{2}\/\d{2}$/)).toBeOnTheScreen();
         expect(within(screen.getByTestId('medalha-cinco_licoes')).getByText('Bloqueada · 1 de 5')).toBeOnTheScreen();
         expect(within(screen.getByTestId('medalha-ciclo_completo')).getByText('Bloqueada')).toBeOnTheScreen();
+        expect(within(screen.getByTestId('medalha-certeza_sincera')).getByText('Bloqueada · 0 de 3')).toBeOnTheScreen();
     });
 
     it('o voltar leva de volta à boas-vindas', async () => {
         const rotas = await abrirEm('/');
         const usuario = userEvent.setup();
 
-        await usuario.press(await screen.findByRole('link', { name: '0 de 6 medalhas' }));
+        await usuario.press(await screen.findByRole('link', { name: '0 de 7 medalhas' }));
         await usuario.press(await screen.findByRole('button', { name: 'Voltar' }));
 
         expect(await screen.findByRole('button', { name: 'Jogar' })).toBeOnTheScreen();
