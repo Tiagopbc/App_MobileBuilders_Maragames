@@ -83,7 +83,7 @@ Os riscos concretos, em ordem de importância:
 3. **Não mostrar a tabela de viradas em percentual** na tela da questão; explicar em uma frase ("errar com certeza custa caro, o palpite nunca perde"), seguindo Danz et al. (2022).
 4. **Rever o piso em 0** no total: ou piso sem efeito no incentivo (mostrar o saldo real em outro lugar), ou aceitar e registrar como limitação.
 5. **Medir a subconfiança por grupo** no plano de análise: comparar a calibração por sexo e por faixa etária, porque a literatura prevê diferença causada pela penalidade.
-6. **Se houver condições de testar,** comparar o −4 com um erro mais leve (por exemplo −2) ou com a versão sem XP por certeza. É o único jeito de saber se o incentivo muda alguma coisa no seu público.
+6. **Se houver condições de testar,** comparar o −4 com um erro mais leve ou com a versão sem XP por certeza. O erro mais leve precisa manter as três faixas: com −2 na certeza, "Tenho dúvida" nunca é a melhor escolha (Palpite abaixo de 50%, Certeza acima), e o teste mediria o sumiço do nível do meio, não a penalidade. Um candidato que preserva as três é 0, −1 e −3, com viradas em 50% e 67%. É o único jeito de saber se o incentivo muda alguma coisa no seu público.
 7. **Na bibliografia,** citar as fontes da regra (Gardner-Medwin; Gneiting; Raftery), as de efeito colateral (Offerman et al.; Danz et al.; Coffman; Klinowski) e as de aprendizagem (Butterfield; Metcalfe), e deixar Ariely e Mazar de fora ou com as ressalvas.
 
 ## Referências
