@@ -6,6 +6,7 @@ import type { Answer, Confianca, Fase } from '../types/domain';
 import { maisRecentePor } from './dominio';
 import { quadranteDe, semQuadrantes, type Quadrante } from './quadrante';
 import { ORDEM_DE_REVISAO, semAcertoPorConfianca, type Taxa } from './resultado';
+import { VIRADA_DA_CERTEZA, VIRADA_DA_DUVIDA } from './xp';
 
 /** Com menos respostas que isto, um percentual engana: o Progresso avisa e o relatório mostra só a contagem. */
 export const AMOSTRA_MINIMA = 10;
@@ -35,6 +36,32 @@ export function resumoDasRespostas(respostas: readonly RespostaDoResumo[]): Resu
         if (r.correta) resumo.porConfianca[r.confianca].acertos += 1;
     }
     return resumo;
+}
+
+/** Com menos respostas que isto num nível, o acerto dele ainda não diz nada sobre a certeza. */
+export const AMOSTRA_MINIMA_POR_NIVEL = 5;
+
+export type LeituraDaCalibracao = 'certeza_alta_demais' | 'acerta_mais_do_que_marca' | 'calibrada';
+
+/**
+ * O que o acerto por confiança diz da pessoa, em uma frase da tela (docs/embasamento-da-pontuacao-por-certeza.md).
+ * Usa as viradas do XP: a certeza que acerta menos de 75% está alta demais, e o palpite que acerta
+ * 50% ou mais, ou a dúvida que acerta 75% ou mais, mostram que a pessoa sabe mais do que marca.
+ * A certeza alta demais vem primeiro, porque o erro com certeza é o que mais precisa de atenção.
+ * Só conta nível com pelo menos `AMOSTRA_MINIMA_POR_NIVEL` respostas; sem nenhum, devolve null.
+ */
+export function leituraDaCalibracao(porConfianca: Record<Confianca, Taxa>): LeituraDaCalibracao | null {
+    const acerto = (nivel: Confianca) => {
+        const { acertos, total } = porConfianca[nivel];
+        return total >= AMOSTRA_MINIMA_POR_NIVEL ? acertos / total : null;
+    };
+    const [palpite, duvida, certeza] = [acerto(1), acerto(2), acerto(3)];
+
+    if (certeza !== null && certeza < VIRADA_DA_CERTEZA) return 'certeza_alta_demais';
+    if ((palpite !== null && palpite >= VIRADA_DA_DUVIDA) || (duvida !== null && duvida >= VIRADA_DA_CERTEZA)) {
+        return 'acerta_mais_do_que_marca';
+    }
+    return palpite === null && duvida === null && certeza === null ? null : 'calibrada';
 }
 
 export interface PassoFeito {

@@ -10,6 +10,13 @@ import { licoesDoAluno, respostasAVista, type Licao, type QuestaoDaLicao } from 
 const XP_ACERTO: Record<Confianca, number> = { 1: 1, 2: 2, 3: 3 };
 const XP_ERRO: Record<Confianca, number> = { 1: 0, 2: -1, 3: -4 };
 
+/**
+ * Chance de acerto a partir da qual cada nível rende mais em média: dúvida passa o palpite em
+ * 50% (3p − 1 = p) e certeza passa a dúvida em 75% (7p − 4 = 3p − 1). Abaixo de 50%, palpite.
+ */
+export const VIRADA_DA_DUVIDA = 0.5;
+export const VIRADA_DA_CERTEZA = 0.75;
+
 export function xpDaResposta(correta: boolean, confianca: Confianca): number {
     return correta ? XP_ACERTO[confianca] : XP_ERRO[confianca];
 }

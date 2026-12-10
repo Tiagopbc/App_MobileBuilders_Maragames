@@ -24,6 +24,7 @@ import type { DiaDaSemana } from '../lib/sequencia';
 import type { Falta } from '../lib/pergunta';
 import type { Sugestao } from '../lib/sugestao';
 import type { Taxa } from '../lib/resultado';
+import type { LeituraDaCalibracao } from '../lib/progresso';
 import type { PreferenciaDeTema } from '../lib/tema';
 import type { Quadrante } from '../lib/quadrante';
 import { ORDEM_DE_REVISAO } from '../lib/resultado';
@@ -797,6 +798,14 @@ export function rotuloDoDiaDaSemana(indice: number, dia: DiaDaSemana): string {
 export function diasAbreviados(dias: number): string {
     return `${dias} d`;
 }
+
+// A frase sob o acerto por confiança: o que ele diz da certeza da pessoa, sem mostrar as viradas
+// em percentual (docs/embasamento-da-pontuacao-por-certeza.md, ajuste 3).
+export const LEITURA_DA_CALIBRACAO: Record<LeituraDaCalibracao, string> = {
+    certeza_alta_demais: `Quando você marca ${ROTULO_CONFIANCA[3]}, ainda erra bastante. Guarde a certeza para quando souber explicar a resposta.`,
+    acerta_mais_do_que_marca: 'Você acerta mais do que marca. Pode confiar mais em você: a certeza rende mais quando você sabe.',
+    calibrada: 'Sua certeza combina com o seu acerto. É isso que o jogo premia.',
+};
 
 // As legendas da matriz 2×2: a das Regras do jogo e a do Progresso são a mesma.
 export const LEGENDAS_DA_MATRIZ = {

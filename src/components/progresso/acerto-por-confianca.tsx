@@ -2,7 +2,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { NIVEIS_DE_CONFIANCA, ROTULO_CONFIANCA, TEXTOS, formatarTaxa } from '@/constants/textos';
+import { LEITURA_DA_CALIBRACAO, NIVEIS_DE_CONFIANCA, ROTULO_CONFIANCA, TEXTOS, formatarTaxa } from '@/constants/textos';
+import { leituraDaCalibracao } from '@/lib/progresso';
 import type { Taxa } from '@/lib/resultado';
 import type { Confianca } from '@/types/domain';
 
@@ -11,8 +12,13 @@ type AcertoPorConfiancaProps = {
     espaco?: number; // entre o nível e o valor; o Tópico usa um pouco menos que o Progresso
 };
 
-/** A calibração: o acerto em cada nível de confiança, nível e valor lidos juntos pelo leitor de tela. */
+/**
+ * A calibração: o acerto em cada nível de confiança, nível e valor lidos juntos pelo leitor de tela,
+ * e, com respostas suficientes, uma frase sobre o que ele diz da certeza da pessoa.
+ */
 export function AcertoPorConfianca({ porConfianca, espaco = Spacing.three }: AcertoPorConfiancaProps) {
+    const leitura = leituraDaCalibracao(porConfianca);
+
     return (
         <View style={styles.secao}>
             <ThemedText type="smallBold">{TEXTOS.acertoPorConfianca}</ThemedText>
@@ -29,6 +35,11 @@ export function AcertoPorConfianca({ porConfianca, espaco = Spacing.three }: Ace
                     </View>
                 );
             })}
+            {leitura && (
+                <ThemedText type="small" themeColor="textSecondary">
+                    {LEITURA_DA_CALIBRACAO[leitura]}
+                </ThemedText>
+            )}
         </View>
     );
 }

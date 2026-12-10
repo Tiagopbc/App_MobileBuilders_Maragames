@@ -41,7 +41,7 @@ Cada resposta leva a escolha e a confiança: 1 Palpite, 2 Tenho dúvida, 3 Tenho
 | **Acertou** | Firme | Frágil |
 | **Errou** | Ponto cego | Lacuna |
 
-O XP segue a pontuação por certeza de Gardner-Medwin, com o erro adaptado para 4 alternativas: acerto vale 1, 2 ou 3; erro vale 0, −1 ou −4. Errar com certeza custa caro, e o palpite nunca perde ponto.
+O XP segue a pontuação por certeza de Gardner-Medwin, com o erro adaptado para 4 alternativas: acerto vale 1, 2 ou 3; erro vale 0, −1 ou −4. Errar com certeza custa caro, e o palpite nunca perde ponto. O que a literatura diz sobre esse método, com riscos e ajustes, está em [embasamento-da-pontuacao-por-certeza.md](embasamento-da-pontuacao-por-certeza.md).
 
 ## Camadas
 
