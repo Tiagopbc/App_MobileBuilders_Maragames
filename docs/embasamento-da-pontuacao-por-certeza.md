@@ -88,6 +88,8 @@ Conferido e descartado: refazer uma questão depois de ver o gabarito. O bloco s
 6. **Se houver condições de testar,** comparar o −4 com um erro mais leve ou com a versão sem XP por certeza. O erro mais leve precisa manter as três faixas: com −2 na certeza, "Tenho dúvida" nunca é a melhor escolha (Palpite abaixo de 50%, Certeza acima), e o teste mediria o sumiço do nível do meio, não a penalidade. Um candidato que preserva as três é 0, −1 e −3, com viradas em 50% e 67%. É o único jeito de saber se o incentivo muda alguma coisa no seu público.
 7. **Na bibliografia,** citar as fontes da regra (Gardner-Medwin; Gneiting; Raftery), as de efeito colateral (Offerman et al.; Danz et al.; Coffman; Klinowski) e as de aprendizagem (Butterfield; Metcalfe), e deixar Ariely e Mazar de fora ou com as ressalvas.
 
+O que, além dos pontos, leva o aluno a declarar a certeza com sinceridade, e o desenho de um estudo para o artigo, estão em [estudo-da-certeza-sincera.md](estudo-da-certeza-sincera.md).
+
 ## Referências
 
 Todas conferidas em 10/12/2026 em páginas do editor, PubMed Central, RePEc ou repositórios institucionais.
